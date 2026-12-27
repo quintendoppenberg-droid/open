@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>Open app</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;background:#050b14;color:#eafcff;font:18px "Segoe UI",system-ui,sans-serif}a{color:#38e1ff;border:1px solid #38e1ff;border-radius:12px;padding:12px 26px;text-decoration:none}p{margin:0;color:#a9c6d1}[hidden]{display:none}</style></head>
+<body><p id="t">This link does not name an app.</p><a id="a" hidden></a>
+<script>
+// Only the apps in this list can be opened. Add a line to add an app.
+var APPS = {
+  steam: ['Steam', 'steam://open/main'],
+  epic: ['Epic Games', 'com.epicgames.launcher://'],
+  spotify: ['Spotify', 'spotify:'],
+  whatsapp: ['WhatsApp', 'whatsapp://'],
+  discord: ['Discord', 'discord://'],
+  claude: ['Claude', 'claude://claude.ai/new'],
+  netflix: ['Netflix', 'netflix:'],
+  // Word needs a document to start with, so it gets the empty one next to this file.
+  word: ['Word', 'ms-word:nft|u|' + new URL('blank.dotx', location.href).href]
+};
+function open() {
+  var key = location.hash.slice(1);
+  if (!Object.prototype.hasOwnProperty.call(APPS, key)) return;
+  var app = APPS[key], a = document.getElementById('a');
+  document.title = app[0];
+  document.getElementById('t').textContent = 'Opening ' + app[0] + '. You can close this tab.';
+  a.textContent = 'Open ' + app[0]; a.href = app[1]; a.hidden = false;
+  // The first time, the browser asks for permission, so the tab stays. After that it tries to
+  // close itself, which only works if the browser allows it.
+  var seen = false;
+  try { seen = localStorage.getItem('opened-' + key); localStorage.setItem('opened-' + key, '1'); } catch (e) {}
+  if (seen) setTimeout(function () { window.close(); }, 5000);
+  location.href = app[1];
+}
+window.addEventListener('hashchange', open);
+open();
+</script></body></html>
