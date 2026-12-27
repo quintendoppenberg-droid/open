@@ -23,11 +23,15 @@ function open() {
   document.title = app[0];
   document.getElementById('t').textContent = 'Opening ' + app[0] + '. You can close this tab.';
   a.textContent = 'Open ' + app[0]; a.href = app[1]; a.hidden = false;
-  // The first time, the browser asks for permission, so the tab stays. After that it tries to
-  // close itself, which only works if the browser allows it.
-  var seen = false;
+  // The page closes itself if the browser allows that. The first time, it waits 20 seconds,
+  // because the browser may still be asking for permission. After that it closes as soon as the
+  // app is in front, so that no other browser window jumps forward, or after 15 seconds at most.
+  var seen = false, start = Date.now();
   try { seen = localStorage.getItem('opened-' + key); localStorage.setItem('opened-' + key, '1'); } catch (e) {}
-  if (seen) setTimeout(function () { window.close(); }, 5000);
+  var timer = setInterval(function () {
+    var s = (Date.now() - start) / 1000;
+    if (seen ? s >= 15 || (s >= 3 && !document.hasFocus()) : s >= 20) { clearInterval(timer); window.close(); }
+  }, 500);
   location.href = app[1];
 }
 window.addEventListener('hashchange', open);
